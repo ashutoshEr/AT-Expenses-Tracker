@@ -1,0 +1,74 @@
+services: 
+  java_app:
+    build:
+      context: .
+      dockerfile: my-dockerfile  
+    container_name: "expensesapp"
+    networks:
+      - Maa_Radha
+    environment:
+      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/expenses_tracker?allowPublicKeyRetrieval=true&useSSL=false"
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: TEST@123
+    depends_on:
+      - mysql_db
+    ports:
+      - "8080:8080"    
+    restart: always
+    healthcheck:
+      test: ["CMD-SHELL","curl -f http://localhost:8080 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 60s    
+
+  mysql_db:
+    image: mysql
+    container_name: "mysql"
+    networks:
+      - Maa_Radha
+    environment:
+      MYSQL_ROOT_PASSWORD: TEST@123
+      MYSQL_DATABASE: expenses_tracker
+    restart: always
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD","mysqladmin","ping","-h","localhost","-uroot","-pTEST@123"]
+      interval: 10s
+      timeout: 5s
+      retries: 5 
+      start_period: 60s
+    volumes:
+      - ./mosi-lalita:/var/lib/mysql
+  nginx:
+    build: ./nginx
+    image: ngnix
+    container_name: "govind"
+    ports: 
+      - 80:80
+    restart: always
+    depends_on:
+      - java_app
+    networks:
+      - Maa_Radha
+         
+
+
+networks:
+  Maa_Radha:  
+            
+
+
+
+
+
+
+
+
+
+
+
+
+
+
